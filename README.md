@@ -63,31 +63,26 @@ Im Ergebnis steht unter `hook.source`, woher der Hook kommt (`openai_vision`, `o
 
 ## Ablauf mit n8n
 
-Die Tabelle habe ich nicht über die Oberfläche befüllt. Das lief über einen n8n-Workflow, der die App Zeile für Zeile aufruft.
+Für einzelne Reels geht es schneller über Telegram. Ich schicke den Screenshot an einen Telegram-Bot, n8n gibt ihn an die App weiter und schickt mir Hook und Videomotiv als Antwort in den Chat.
 
-![Der ganze Workflow](bilder/n8n-uebersicht.png)
+![Der ganze Workflow](bilder/n8n-telegram-workflow.png)
 
-Zuerst liest der Workflow `reels.csv` und lädt für jede Zeile den passenden Screenshot.
+Die App arbeitet im Hintergrund. Deshalb fragt n8n alle drei Sekunden den Status ab, bis die Analyse fertig ist. Bricht sie ab, kommt eine kurze Fehlermeldung in den Chat.
 
-![Tabelle und Bilder laden](bilder/n8n-1-tabelle.png)
+![Foto annehmen und auf die App warten](bilder/n8n-telegram-1-foto-und-warten.png)
 
-Jedes Bild geht einzeln an die App. Weil die App im Hintergrund arbeitet, fragt n8n den Status ab und wartet notfalls fünf Sekunden, bis das Ergebnis da ist.
+Ist das Ergebnis da, holt n8n Hook und Beschreibung ab und baut daraus die Antwort.
 
-![Analyse in der App](bilder/n8n-2-analyse.png)
+![Antwort an Telegram](bilder/n8n-telegram-2-antwort.png)
 
-Am Ende kommen Hook und Beschreibung als neue Spalten dazu, und n8n speichert alles als `reels_mit_beschreibung.csv`.
+So richtet man ihn ein:
 
-![Ergebnis in die Tabelle schreiben](bilder/n8n-3-tabelle-speichern.png)
+1. Die App starten (siehe oben).
+2. Bei Telegram über den BotFather einen Bot anlegen und den Token in n8n als Telegram-Zugang speichern.
+3. `n8n/workflow.json` in n8n importieren und bei den drei Telegram-Knoten diesen Zugang auswählen.
+4. Den Workflow aktivieren und dem Bot einen Screenshot schicken.
 
-Den Workflow aus dem Februar habe ich nicht mehr. Der in `n8n/` ist ein Nachbau vom Dezember 2026 und läuft mit den drei Beispielbildern aus `n8n/beispiel` durch.
-
-So probiert man ihn aus:
-
-1. Die App starten (siehe oben). Für einen Test ohne API-Schlüssel reicht `MOCK_EXTERNAL_SERVICES=true`.
-2. `python3 n8n/build_workflow.py` ausführen. Das trägt den Pfad zu `n8n/beispiel` in den Workflow ein.
-3. `n8n/workflow.json` in n8n importieren und ausführen.
-
-n8n und die App müssen auf demselben Rechner laufen. Läuft n8n in der Cloud, braucht die App eine öffentliche Adresse, zum Beispiel über ngrok.
+Der Workflow geht davon aus, dass n8n in Docker läuft und die App unter `http://host.docker.internal:8001` erreicht. Für eine andere Adresse `python3 n8n/build_workflow.py http://deine-adresse:8001` ausführen. Telegram braucht außerdem eine öffentliche HTTPS-Adresse für n8n. Lokal geht das zum Beispiel mit ngrok.
 
 ## Tests
 
