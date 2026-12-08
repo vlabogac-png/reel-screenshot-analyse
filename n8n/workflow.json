@@ -1,0 +1,446 @@
+{
+  "id": "ReelAnalyse0001",
+  "name": "Reel-Screenshots beschreiben lassen",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "58a35826-8c68-4650-bd10-4094fc66d506",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ordner mit reels.csv und dem Unterordner screenshots/\nreturn [{ json: { ordner: \"/PFAD/ZUM/REPO/n8n/beispiel\", api: \"http://127.0.0.1:8001\" } }];\n"
+      },
+      "id": "ddbe1037-ffba-4538-87f1-4be1f090d77d",
+      "name": "Einstellungen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $json.ordner }}/reels.csv",
+        "options": {}
+      },
+      "id": "37e4081d-2f45-49e0-890c-d89c94e7f4d1",
+      "name": "Tabelle laden",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "274eb951-809a-4b5b-91e9-d2f66763531c",
+      "name": "CSV auslesen",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $('Einstellungen').first().json.ordner }}/screenshots/{{ $json.Bild }}",
+        "options": {}
+      },
+      "id": "36e6f8ac-01d4-4fa7-9d07-be5271e12c53",
+      "name": "Screenshot laden",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Einstellungen').first().json.api }}/api/v1/analyses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-user-id",
+              "value": "n8n"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "image_file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "language",
+              "value": "de"
+            },
+            {
+              "name": "output_mode",
+              "value": "hook_and_description"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9ddf7bd8-fb9b-4a8c-ba41-d36cf8cf2bab",
+      "name": "An App schicken",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Einstellungen').first().json.api }}/api/v1/analyses/{{ $json.analysis_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-user-id",
+              "value": "n8n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c941cf60-8687-47b9-ab8f-13f87b50aa4e",
+      "name": "Status abfragen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7b4fa184-8401-403a-97ef-6bee6e45bca4",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "done",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "36e58c93-660f-4423-95f8-12fb97c0958e",
+      "name": "Fertig?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "id": "e1c1e72b-3854-4ec8-9ed6-62e2422253ea",
+      "name": "5 Sekunden warten",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Einstellungen').first().json.api }}/api/v1/analyses/{{ $json.analysis_id }}/result",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-user-id",
+              "value": "n8n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "12ee8dd3-acd0-4c46-ba1b-bf071f35cec9",
+      "name": "Ergebnis holen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1780,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ergebnis über den Dateinamen der passenden Zeile aus der Tabelle zuordnen\nconst zeilen = $('CSV auslesen').all().map(z => z.json);\nreturn $input.all().map(e => {\n  const r = e.json;\n  const zeile = zeilen.find(z => z.Bild === r.source.filename) || {};\n  return { json: {\n    ...zeile,\n    'Hook': r.hook?.text ?? '',\n    'Visuelle Beschreibung': r.description?.short ?? '',\n  } };\n});\n"
+      },
+      "id": "77f80504-211f-402a-b195-b5989d571c17",
+      "name": "Zeile ergänzen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "11d7929f-2a09-42b1-886c-a4bc238fecf5",
+      "name": "In CSV umwandeln",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2220,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $('Einstellungen').first().json.ordner }}/reels_mit_beschreibung.csv",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "id": "1a1828d9-3640-47a4-a433-27b73d0770f1",
+      "name": "Tabelle speichern",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2440,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1 · Tabelle und Bilder\nreels.csv hat eine Spalte „Bild“ mit dem Dateinamen des Screenshots. Für jede Zeile wird das passende Bild geladen.",
+        "width": 1120,
+        "height": 420,
+        "color": 7
+      },
+      "id": "518cac93-6832-46bb-a254-9b81073976d5",
+      "name": "Notiz 13",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2 · Analyse in der App\nJedes Bild geht einzeln an die App. Die arbeitet im Hintergrund, deshalb fragt n8n den Status ab, bis das Ergebnis da ist.",
+        "width": 650,
+        "height": 620,
+        "color": 5
+      },
+      "id": "000f75be-0ddf-43cb-99bc-3dee5a85e864",
+      "name": "Notiz 14",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3 · Zurück in die Tabelle\nHook und Bildbeschreibung kommen als neue Spalten dazu. Gespeichert wird reels_mit_beschreibung.csv im selben Ordner.",
+        "width": 860,
+        "height": 420,
+        "color": 4
+      },
+      "id": "c2348253-6545-4f68-b5e7-832aaa750ce5",
+      "name": "Notiz 15",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1740,
+        -220
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einstellungen": {
+      "main": [
+        [
+          {
+            "node": "Tabelle laden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tabelle laden": {
+      "main": [
+        [
+          {
+            "node": "CSV auslesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CSV auslesen": {
+      "main": [
+        [
+          {
+            "node": "Screenshot laden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Screenshot laden": {
+      "main": [
+        [
+          {
+            "node": "An App schicken",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "An App schicken": {
+      "main": [
+        [
+          {
+            "node": "Status abfragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status abfragen": {
+      "main": [
+        [
+          {
+            "node": "Fertig?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5 Sekunden warten": {
+      "main": [
+        [
+          {
+            "node": "Status abfragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ergebnis holen": {
+      "main": [
+        [
+          {
+            "node": "Zeile ergänzen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zeile ergänzen": {
+      "main": [
+        [
+          {
+            "node": "In CSV umwandeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "In CSV umwandeln": {
+      "main": [
+        [
+          {
+            "node": "Tabelle speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fertig?": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis holen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "5 Sekunden warten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}
