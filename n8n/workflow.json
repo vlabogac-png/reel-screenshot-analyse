@@ -1,6 +1,6 @@
 {
-  "id": "ReelTelegram001",
-  "name": "Reel-Screenshot per Telegram auswerten",
+  "id": "ReelZuVideo0001",
+  "name": "Fremdes Reel rein, eigenes Video raus",
   "nodes": [
     {
       "parameters": {
@@ -11,20 +11,21 @@
           "download": true
         }
       },
-      "id": "cecbaa82-a8e0-40e1-95e2-72c2347bb72e",
-      "name": "Foto per Telegram",
+      "id": "a22eaded-547f-4971-af88-b87a5f2c60d0",
+      "name": "Reel per Telegram",
       "type": "n8n-nodes-base.telegramTrigger",
       "typeVersion": 1.2,
       "position": [
         0,
         0
       ],
-      "webhookId": "261578a7-b90f-429e-8fcb-012f6c05f5d2"
+      "webhookId": "e8130a63-fb6a-45be-b975-88058c147cd6"
     },
     {
       "parameters": {
-        "method": "POST",
         "url": "http://host.docker.internal:8001/api/v1/analyses",
+        "options": {},
+        "method": "POST",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -52,10 +53,9 @@
               "value": "hook_and_description"
             }
           ]
-        },
-        "options": {}
+        }
       },
-      "id": "a46c3cdc-0f14-485d-b96e-91cb8cc5dc8b",
+      "id": "538475d4-6fc4-41f8-aa16-280436fb925e",
       "name": "Analysiere das Foto",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -67,6 +67,7 @@
     {
       "parameters": {
         "url": "=http://host.docker.internal:8001/api/v1/analyses/{{ $json.analysis_id }}",
+        "options": {},
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -75,15 +76,14 @@
               "value": "n8n"
             }
           ]
-        },
-        "options": {}
+        }
       },
-      "id": "10941ec9-f4ea-4d27-92e3-41792121fc83",
+      "id": "10790137-7068-48ba-bffb-971272ac22fc",
       "name": "Status abfragen",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        520,
+        460,
         0
       ]
     },
@@ -98,7 +98,7 @@
           },
           "conditions": [
             {
-              "id": "30df51d9-3fde-4875-8c1b-38c1fe2810d6",
+              "id": "bf49692d-012d-464f-9eb3-722227fa27b6",
               "leftValue": "={{ $json.status }}",
               "rightValue": "done",
               "operator": {
@@ -112,12 +112,12 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "2138ac37-9b83-4e47-9a81-3cb343fab3dd",
-      "name": "Fertig?",
+      "id": "9b45953b-b3db-4d9a-8ea9-a71610a7c02a",
+      "name": "Analyse fertig?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        760,
+        680,
         0
       ]
     },
@@ -132,7 +132,7 @@
           },
           "conditions": [
             {
-              "id": "832c4367-7a0d-4ed9-b718-7e98911350c4",
+              "id": "88732cfc-65ee-4db3-8471-a55013d756ce",
               "leftValue": "={{ $json.status }}",
               "rightValue": "failed",
               "operator": {
@@ -146,12 +146,12 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "394bad72-1a4e-4f42-80ac-2d2730f54de2",
-      "name": "Fehlgeschlagen?",
+      "id": "80f31ea0-0f4e-4319-89fe-438bc4476ca7",
+      "name": "Analyse fehlgeschlagen?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        760,
+        680,
         240
       ]
     },
@@ -160,18 +160,19 @@
         "amount": 3,
         "unit": "seconds"
       },
-      "id": "b1cd5535-6bce-4148-96cb-5541f67454a8",
+      "id": "a94a013a-d379-4fdf-83b9-72926444c79e",
       "name": "3 Sekunden warten",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        520,
+        460,
         240
       ]
     },
     {
       "parameters": {
         "url": "=http://host.docker.internal:8001/api/v1/analyses/{{ $json.analysis_id }}/result",
+        "options": {},
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -180,116 +181,394 @@
               "value": "n8n"
             }
           ]
-        },
-        "options": {}
+        }
       },
-      "id": "0d6c439d-92d5-46c9-9183-4aec4d872e3c",
+      "id": "527a1f77-1ba9-4ba1-b806-a267829484d1",
       "name": "Hook + Videomotiv",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1040,
+        900,
         0
       ]
     },
     {
       "parameters": {
-        "jsCode": "const r = $input.first().json;\nconst hook = r.hook?.text || 'kein Hook erkannt';\nconst motiv = r.description?.short || '';\nreturn [{ json: { text: `Hook: ${hook}\\n\\nVideomotiv:\\n${motiv}` } }];\n"
+        "url": "http://host.docker.internal:8002/v1/instagram/caption",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ url: ($('Reel per Telegram').first().json.message.caption || '').match(/https?:\\/\\/\\S+/)?.[0] }) }}"
       },
-      "id": "0d7fb11e-22c7-4ad5-a3ac-3bbf1e218d74",
-      "name": "Antwort schreiben",
+      "id": "f1b35d43-7519-41dd-a39c-c8532844c63c",
+      "name": "Caption holen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "/files/bibliothek/bibliothek.json",
+        "options": {}
+      },
+      "id": "a42e9dcb-a8cf-46d9-8ac9-710d1deab42d",
+      "name": "Bibliothek laden",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1380,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "id": "5fa9cb09-66f3-48c3-9fb3-2eb1d92f560f",
+      "name": "Bibliothek auslesen",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Videomotiv des fremden Reels mit den Beschreibungen meiner Videos vergleichen\nconst motiv = ($('Hook + Videomotiv').first().json.description?.short || '').toLowerCase();\nconst woerter = new Set(motiv.split(/[^a-zäöüß]+/).filter(w => w.length > 3));\nconst videos = $input.first().json.data.rows;\nlet bestes = videos[0], punkte = -1;\nfor (const v of videos) {\n  const text = (v['Visuelle Beschreibung'] || '').toLowerCase();\n  const p = [...woerter].filter(w => text.includes(w)).length;\n  if (p > punkte) { bestes = v; punkte = p; }\n}\nreturn [{ json: { video: bestes.Video, beschreibung: bestes['Visuelle Beschreibung'], treffer: punkte } }];\n"
+      },
+      "id": "a10d9cd3-a69f-4758-9ed4-9266965a006e",
+      "name": "Passendes Video wählen",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1260,
+        1820,
         0
       ]
     },
     {
       "parameters": {
-        "chatId": "={{ $('Foto per Telegram').first().json.message.chat.id }}",
-        "text": "={{ $json.text }}",
-        "additionalFields": {
-          "appendAttribution": false
-        }
+        "operation": "read",
+        "fileSelector": "=/files/bibliothek/{{ $json.video }}",
+        "options": {}
       },
-      "id": "6cbf1364-7a63-4c10-aa21-f15f21221927",
-      "name": "Antwort an Telegram",
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
+      "id": "03144bbe-eeaf-4c35-b0fc-d08ce46bfed4",
+      "name": "Video laden",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
       "position": [
-        1480,
+        2040,
         0
       ]
     },
     {
       "parameters": {
-        "chatId": "={{ $('Foto per Telegram').first().json.message.chat.id }}",
-        "text": "=Das Foto konnte nicht ausgewertet werden ({{ $json.error_code }}).",
-        "additionalFields": {
-          "appendAttribution": false
+        "url": "http://host.docker.internal:8003/v1/jobs",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "POST",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "hook_text",
+              "value": "={{ $('Hook + Videomotiv').first().json.hook.text }}"
+            },
+            {
+              "name": "style_mode",
+              "value": "preset"
+            },
+            {
+              "name": "style_config",
+              "value": "{\"preset\":\"clean\"}"
+            },
+            {
+              "name": "audio_mode",
+              "value": "mute"
+            }
+          ]
         }
       },
-      "id": "44075939-126e-4577-a5b0-a48e58c5e793",
-      "name": "Fehler melden",
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
+      "id": "625bcbaf-fc58-4d64-9943-d148ac17ee80",
+      "name": "Video mit Hook rendern",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
-        1040,
+        2280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=http://host.docker.internal:8003/v1/jobs/{{ $json.job_id }}",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "0d9115e9-b090-40b9-902d-99a722da7d2e",
+      "name": "Render-Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "260ad3d4-a36f-4c74-91a4-e1213c994d20",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "5c851fc1-a8f3-4881-a8cf-9c231bf8e073",
+      "name": "Video fertig?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "649b080d-7b57-4fcf-b7e0-6e34c37d164b",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "0d86c08a-7ecb-48e7-8e82-18dd51428fe9",
+      "name": "Rendern fehlgeschlagen?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2720,
         240
       ]
     },
     {
       "parameters": {
-        "content": "## 1 · Foto schicken\nScreenshot eines Reels an den Telegram-Bot schicken. n8n lädt das Bild herunter und gibt es an die App.",
-        "width": 480,
-        "height": 640,
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "id": "ed533050-c57c-4259-9e21-afadd90674f6",
+      "name": "5 Sekunden warten",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2500,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=http://host.docker.internal:8003/v1/jobs/{{ $json.job_id }}/result",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "c84a8fbb-04cd-4d57-8a95-85ef24dd132b",
+      "name": "Video herunterladen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2940,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendVideo",
+        "chatId": "={{ $('Reel per Telegram').first().json.message.chat.id }}",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "additionalFields": {
+          "caption": "=Hook: {{ $('Hook + Videomotiv').first().json.hook.text }}\nVideo: {{ $('Passendes Video wählen').first().json.video }}\n\nOriginal-Caption:\n{{ $('Caption holen').first().json.caption }}"
+        }
+      },
+      "id": "79e8d0a9-32b6-4c4b-aac5-76b94a6832a3",
+      "name": "Video an Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3180,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Reel per Telegram').first().json.message.chat.id }}",
+        "text": "=Das hat nicht geklappt ({{ $json.error_code }}).",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "da3b40ce-1f1f-4809-b315-af05543a848b",
+      "name": "Analyse-Fehler melden",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Reel per Telegram').first().json.message.chat.id }}",
+        "text": "=Das hat nicht geklappt ({{ $json.error_code }}).",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "5ecd861d-9091-4681-b308-e19a806679fa",
+      "name": "Render-Fehler melden",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2940,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1 · Reel schicken\nScreenshot eines fremden Reels an den Bot, den Link als Bildunterschrift.",
+        "width": 260,
+        "height": 660,
         "color": 7
       },
-      "id": "71ee71e8-9117-4268-8a9e-745a20472855",
-      "name": "Notiz 10",
+      "id": "e41ed89b-746e-4cb9-8212-8d3f22e39be9",
+      "name": "Notiz 21",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -60,
-        -220
+        -240
       ]
     },
     {
       "parameters": {
-        "content": "## 2 · Warten auf die App\nDie App arbeitet im Hintergrund. n8n fragt alle drei Sekunden nach, bis die Analyse fertig ist oder abbricht.",
-        "width": 500,
-        "height": 640,
+        "content": "## 2 · Reel verstehen\nDie Analyse-App liest Hook und Bildmotiv aus dem Screenshot. Die Caption-API holt den Text zum Link.",
+        "width": 1120,
+        "height": 660,
         "color": 5
       },
-      "id": "1097ea30-598f-419c-93f8-f58ff102a496",
-      "name": "Notiz 11",
+      "id": "9979e0d2-e8f8-4616-97e1-b59530515dd7",
+      "name": "Notiz 22",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        440,
-        -220
+        220,
+        -240
       ]
     },
     {
       "parameters": {
-        "content": "## 3 · Antwort\nHook und Videomotiv gehen als Nachricht zurück in den Chat. Mit dem Videomotiv suche ich passende Clips aus meiner Bibliothek.",
-        "width": 680,
-        "height": 640,
-        "color": 4
+        "content": "## 3 · Passendes Video\nIn bibliothek.json hat jedes meiner Videos eine Bildbeschreibung. Gewählt wird das Video, das am besten zum Motiv passt.",
+        "width": 860,
+        "height": 660,
+        "color": 6
       },
-      "id": "ad935b52-b38a-4524-94de-5470010499e5",
-      "name": "Notiz 12",
+      "id": "768bba81-f081-4339-85ac-c5eefd53d690",
+      "name": "Notiz 23",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        960,
-        -220
+        1360,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4 · Neues Video\nDer Visual Hook Generator legt die Hook über mein Video und liefert ein fertiges 9:16-Video.",
+        "width": 880,
+        "height": 660,
+        "color": 4
+      },
+      "id": "1d17556e-de8e-43cb-b76c-3378c9bfc442",
+      "name": "Notiz 24",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5 · Antwort\nDas Video kommt mit Hook und Original-Caption zurück in den Chat.",
+        "width": 300,
+        "height": 660,
+        "color": 3
+      },
+      "id": "3ce93d49-5eb7-4db6-b66c-2524d00293bb",
+      "name": "Notiz 25",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3140,
+        -240
       ]
     }
   ],
   "connections": {
-    "Foto per Telegram": {
+    "Reel per Telegram": {
       "main": [
         [
           {
@@ -315,7 +594,160 @@
       "main": [
         [
           {
-            "node": "Fertig?",
+            "node": "Analyse fertig?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyse fertig?": {
+      "main": [
+        [
+          {
+            "node": "Hook + Videomotiv",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyse fehlgeschlagen?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hook + Videomotiv": {
+      "main": [
+        [
+          {
+            "node": "Caption holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Caption holen": {
+      "main": [
+        [
+          {
+            "node": "Bibliothek laden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bibliothek laden": {
+      "main": [
+        [
+          {
+            "node": "Bibliothek auslesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bibliothek auslesen": {
+      "main": [
+        [
+          {
+            "node": "Passendes Video wählen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passendes Video wählen": {
+      "main": [
+        [
+          {
+            "node": "Video laden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video laden": {
+      "main": [
+        [
+          {
+            "node": "Video mit Hook rendern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video mit Hook rendern": {
+      "main": [
+        [
+          {
+            "node": "Render-Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render-Status": {
+      "main": [
+        [
+          {
+            "node": "Video fertig?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video fertig?": {
+      "main": [
+        [
+          {
+            "node": "Video herunterladen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rendern fehlgeschlagen?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video herunterladen": {
+      "main": [
+        [
+          {
+            "node": "Video an Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyse fehlgeschlagen?": {
+      "main": [
+        [
+          {
+            "node": "Analyse-Fehler melden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "3 Sekunden warten",
             "type": "main",
             "index": 0
           }
@@ -333,58 +765,29 @@
         ]
       ]
     },
-    "Hook + Videomotiv": {
+    "Rendern fehlgeschlagen?": {
       "main": [
         [
           {
-            "node": "Antwort schreiben",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Antwort schreiben": {
-      "main": [
-        [
-          {
-            "node": "Antwort an Telegram",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Fertig?": {
-      "main": [
-        [
-          {
-            "node": "Hook + Videomotiv",
+            "node": "Render-Fehler melden",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Fehlgeschlagen?",
+            "node": "5 Sekunden warten",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Fehlgeschlagen?": {
+    "5 Sekunden warten": {
       "main": [
         [
           {
-            "node": "Fehler melden",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "3 Sekunden warten",
+            "node": "Render-Status",
             "type": "main",
             "index": 0
           }

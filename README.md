@@ -63,26 +63,30 @@ Im Ergebnis steht unter `hook.source`, woher der Hook kommt (`openai_vision`, `o
 
 ## Ablauf mit n8n
 
-Für einzelne Reels geht es schneller über Telegram. Ich schicke den Screenshot an einen Telegram-Bot, n8n gibt ihn an die App weiter und schickt mir Hook und Videomotiv als Antwort in den Chat.
+Die App ist ein Baustein in einer größeren Kette. Ich schicke einem Telegram-Bot den Screenshot eines fremden Reels, den Link zum Reel als Bildunterschrift. Zurück kommt ein fertiges Video aus meiner eigenen Bibliothek, mit derselben Hook als Text darüber.
 
-![Der ganze Workflow](bilder/n8n-telegram-workflow.png)
+![Der ganze Workflow](bilder/n8n-gesamt.png)
 
-Die App arbeitet im Hintergrund. Deshalb fragt n8n alle drei Sekunden den Status ab, bis die Analyse fertig ist. Bricht sie ab, kommt eine kurze Fehlermeldung in den Chat.
+Zuerst liest diese App Hook und Bildmotiv aus dem Screenshot. Weil sie im Hintergrund arbeitet, fragt n8n alle drei Sekunden den Status ab. Danach holt eine kleine Caption-API den Text zum Reel-Link.
 
-![Foto annehmen und auf die App warten](bilder/n8n-telegram-1-foto-und-warten.png)
+![Reel verstehen](bilder/n8n-1-reel-verstehen.png)
 
-Ist das Ergebnis da, holt n8n Hook und Beschreibung ab und baut daraus die Antwort.
+Dann sucht n8n das passende eigene Video. Die Bibliothek habe ich vorher mit dieser App beschrieben (CSV rein, JSON raus, siehe oben). Gewählt wird das Video, dessen Beschreibung am meisten mit dem Motiv des fremden Reels gemeinsam hat.
 
-![Antwort an Telegram](bilder/n8n-telegram-2-antwort.png)
+![Passendes Video wählen](bilder/n8n-2-passendes-video.png)
 
-So richtet man ihn ein:
+Zum Schluss legt der Visual Hook Generator, ein eigenes Tool von mir, die Hook über das Video und rendert es im Format 9:16. n8n wartet, bis das Video fertig ist, und schickt es mit Hook und Original-Caption zurück in den Chat. Geht unterwegs etwas schief, kommt eine kurze Fehlermeldung.
 
-1. Die App starten (siehe oben).
-2. Bei Telegram über den BotFather einen Bot anlegen und den Token in n8n als Telegram-Zugang speichern.
-3. `n8n/workflow.json` in n8n importieren und bei den drei Telegram-Knoten diesen Zugang auswählen.
-4. Den Workflow aktivieren und dem Bot einen Screenshot schicken.
+![Neues Video rendern und zurückschicken](bilder/n8n-3-neues-video.png)
 
-Der Workflow geht davon aus, dass n8n in Docker läuft und die App unter `http://host.docker.internal:8001` erreicht. Für eine andere Adresse `python3 n8n/build_workflow.py http://deine-adresse:8001` ausführen. Telegram braucht außerdem eine öffentliche HTTPS-Adresse für n8n. Lokal geht das zum Beispiel mit ngrok.
+So richtet man den Workflow ein:
+
+1. Diese App, die Caption-API und den Visual Hook Generator starten. Die Adressen stehen oben in `n8n/build_workflow.py` und lassen sich dort ändern, danach `python3 n8n/build_workflow.py` ausführen.
+2. Den Ordner mit den eigenen Videos und der `bibliothek.json` in den n8n-Container einbinden (Standard: `/files/bibliothek`).
+3. Bei Telegram über den BotFather einen Bot anlegen und in n8n drei Zugänge speichern: den Bot und die API-Schlüssel der beiden anderen Dienste.
+4. `n8n/workflow.json` importieren, die Zugänge auswählen und den Workflow aktivieren.
+
+Telegram braucht eine öffentliche HTTPS-Adresse für n8n. Lokal geht das zum Beispiel mit ngrok.
 
 ## Tests
 
