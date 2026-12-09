@@ -105,7 +105,3 @@ source .venv/bin/activate
 pip install -r backend/requirements.txt
 PYTHONPATH=backend pytest backend/tests -q
 ```
-
-## Altlasten
-
-Anfangs sollte die App Reels direkt über die Instagram-Schnittstelle laden. Das habe ich wieder verworfen, weil Screenshots einfacher und zuverlässiger waren. Die Endpunkte für Meta und Google Sheets antworten deshalb nur noch mit `410 Gone`, und ein paar Dienste wie `meta_client.py` und `frame_sampler.py` liegen noch im Code.
