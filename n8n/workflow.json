@@ -11,7 +11,7 @@
           "download": true
         }
       },
-      "id": "a22eaded-547f-4971-af88-b87a5f2c60d0",
+      "id": "8000096f-4e08-47c4-b02a-2e3187c1a5ee",
       "name": "Reel per Telegram",
       "type": "n8n-nodes-base.telegramTrigger",
       "typeVersion": 1.2,
@@ -19,7 +19,7 @@
         0,
         0
       ],
-      "webhookId": "e8130a63-fb6a-45be-b975-88058c147cd6"
+      "webhookId": "35b5b99d-7b04-47b0-a907-7117d8fede89"
     },
     {
       "parameters": {
@@ -55,7 +55,7 @@
           ]
         }
       },
-      "id": "538475d4-6fc4-41f8-aa16-280436fb925e",
+      "id": "c1049f64-bbaf-4d71-8c94-2b89a3f85ab5",
       "name": "Analysiere das Foto",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -78,7 +78,7 @@
           ]
         }
       },
-      "id": "10790137-7068-48ba-bffb-971272ac22fc",
+      "id": "772c8b90-7e5a-49ac-b1a9-bc56594b34a3",
       "name": "Status abfragen",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -98,7 +98,7 @@
           },
           "conditions": [
             {
-              "id": "bf49692d-012d-464f-9eb3-722227fa27b6",
+              "id": "5cd7b740-537d-41f8-9b6d-fb0071694bf9",
               "leftValue": "={{ $json.status }}",
               "rightValue": "done",
               "operator": {
@@ -112,7 +112,7 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "9b45953b-b3db-4d9a-8ea9-a71610a7c02a",
+      "id": "aea477d8-ed17-4ac2-9da1-cf45a0123e3a",
       "name": "Analyse fertig?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -132,7 +132,7 @@
           },
           "conditions": [
             {
-              "id": "88732cfc-65ee-4db3-8471-a55013d756ce",
+              "id": "86c11835-11be-4324-8e54-3b7410643c60",
               "leftValue": "={{ $json.status }}",
               "rightValue": "failed",
               "operator": {
@@ -146,7 +146,7 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "80f31ea0-0f4e-4319-89fe-438bc4476ca7",
+      "id": "66730173-5547-496b-a953-6e8ac774e249",
       "name": "Analyse fehlgeschlagen?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -160,7 +160,7 @@
         "amount": 3,
         "unit": "seconds"
       },
-      "id": "a94a013a-d379-4fdf-83b9-72926444c79e",
+      "id": "32d57165-c3ee-49f9-9d43-0808081a4dc2",
       "name": "3 Sekunden warten",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -183,7 +183,7 @@
           ]
         }
       },
-      "id": "527a1f77-1ba9-4ba1-b806-a267829484d1",
+      "id": "2ebe1662-ac1e-4063-b747-6401a9089d08",
       "name": "Hook + Videomotiv",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -203,7 +203,7 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ url: ($('Reel per Telegram').first().json.message.caption || '').match(/https?:\\/\\/\\S+/)?.[0] }) }}"
       },
-      "id": "f1b35d43-7519-41dd-a39c-c8532844c63c",
+      "id": "16eae313-e7ab-4c36-b9dc-c53f11370575",
       "name": "Caption holen",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -218,7 +218,7 @@
         "fileSelector": "/files/bibliothek/bibliothek.json",
         "options": {}
       },
-      "id": "a42e9dcb-a8cf-46d9-8ac9-710d1deab42d",
+      "id": "8f44cb0a-6ae1-4095-96c7-46750e1b603f",
       "name": "Bibliothek laden",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
@@ -232,7 +232,7 @@
         "operation": "fromJson",
         "options": {}
       },
-      "id": "5fa9cb09-66f3-48c3-9fb3-2eb1d92f560f",
+      "id": "7399741d-3237-46bd-aba0-01663f0aba57",
       "name": "Bibliothek auslesen",
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
@@ -243,9 +243,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Videomotiv des fremden Reels mit den Beschreibungen meiner Videos vergleichen\nconst motiv = ($('Hook + Videomotiv').first().json.description?.short || '').toLowerCase();\nconst woerter = new Set(motiv.split(/[^a-zäöüß]+/).filter(w => w.length > 3));\nconst videos = $input.first().json.data.rows;\nlet bestes = videos[0], punkte = -1;\nfor (const v of videos) {\n  const text = (v['Visuelle Beschreibung'] || '').toLowerCase();\n  const p = [...woerter].filter(w => text.includes(w)).length;\n  if (p > punkte) { bestes = v; punkte = p; }\n}\nreturn [{ json: { video: bestes.Video, beschreibung: bestes['Visuelle Beschreibung'], treffer: punkte } }];\n"
+        "jsCode": "// Videomotiv des fremden Reels mit den Beschreibungen der Bibliothek vergleichen\nconst motiv = ($('Hook + Videomotiv').first().json.description?.short || '').toLowerCase();\nconst woerter = new Set(motiv.split(/[^a-zäöüß]+/).filter(w => w.length > 3));\nconst videos = $input.first().json.data.rows;\nlet bestes = videos[0], punkte = -1;\nfor (const v of videos) {\n  const text = (v['Visuelle Beschreibung'] || '').toLowerCase();\n  const p = [...woerter].filter(w => text.includes(w)).length;\n  if (p > punkte) { bestes = v; punkte = p; }\n}\nreturn [{ json: { video: bestes.Video, beschreibung: bestes['Visuelle Beschreibung'], treffer: punkte } }];\n"
       },
-      "id": "a10d9cd3-a69f-4758-9ed4-9266965a006e",
+      "id": "51cc6a85-37f8-4212-8ddc-5f5f5928a962",
       "name": "Passendes Video wählen",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -260,7 +260,7 @@
         "fileSelector": "=/files/bibliothek/{{ $json.video }}",
         "options": {}
       },
-      "id": "03144bbe-eeaf-4c35-b0fc-d08ce46bfed4",
+      "id": "68f207d5-002b-4f4c-894b-77af1e5ca668",
       "name": "Video laden",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
@@ -304,7 +304,7 @@
           ]
         }
       },
-      "id": "625bcbaf-fc58-4d64-9943-d148ac17ee80",
+      "id": "543a1c6f-5c29-4f73-a372-dbf01b0ca289",
       "name": "Video mit Hook rendern",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -320,7 +320,7 @@
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth"
       },
-      "id": "0d9115e9-b090-40b9-902d-99a722da7d2e",
+      "id": "01f0e109-309b-493b-bb1d-c17db824c358",
       "name": "Render-Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -340,7 +340,7 @@
           },
           "conditions": [
             {
-              "id": "260ad3d4-a36f-4c74-91a4-e1213c994d20",
+              "id": "e37ab069-959f-4344-99f6-c45ee708ee22",
               "leftValue": "={{ $json.status }}",
               "rightValue": "succeeded",
               "operator": {
@@ -354,7 +354,7 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "5c851fc1-a8f3-4881-a8cf-9c231bf8e073",
+      "id": "dfc66ee9-64be-471b-8688-bb5a460ae20c",
       "name": "Video fertig?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -374,7 +374,7 @@
           },
           "conditions": [
             {
-              "id": "649b080d-7b57-4fcf-b7e0-6e34c37d164b",
+              "id": "74acb1a0-4d0d-46b6-8642-76102eceeec7",
               "leftValue": "={{ $json.status }}",
               "rightValue": "failed",
               "operator": {
@@ -388,7 +388,7 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "0d86c08a-7ecb-48e7-8e82-18dd51428fe9",
+      "id": "eedc8db1-1375-433b-a29b-a666b5222459",
       "name": "Rendern fehlgeschlagen?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -402,7 +402,7 @@
         "amount": 5,
         "unit": "seconds"
       },
-      "id": "ed533050-c57c-4259-9e21-afadd90674f6",
+      "id": "2e13f1b6-c189-493d-b048-dbad94fb0ca4",
       "name": "5 Sekunden warten",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -424,7 +424,7 @@
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth"
       },
-      "id": "c84a8fbb-04cd-4d57-8a95-85ef24dd132b",
+      "id": "ffbe345a-d6fd-4ccd-a7d6-2217356422ce",
       "name": "Video herunterladen",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -443,7 +443,7 @@
           "caption": "=Hook: {{ $('Hook + Videomotiv').first().json.hook.text }}\nVideo: {{ $('Passendes Video wählen').first().json.video }}\n\nOriginal-Caption:\n{{ $('Caption holen').first().json.caption }}"
         }
       },
-      "id": "79e8d0a9-32b6-4c4b-aac5-76b94a6832a3",
+      "id": "31b8b2a6-b1fe-442e-a27c-07d230bb0848",
       "name": "Video an Telegram",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -460,7 +460,7 @@
           "appendAttribution": false
         }
       },
-      "id": "da3b40ce-1f1f-4809-b315-af05543a848b",
+      "id": "0f17459a-dcc8-4432-8e0f-38e2276c864c",
       "name": "Analyse-Fehler melden",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -477,7 +477,7 @@
           "appendAttribution": false
         }
       },
-      "id": "5ecd861d-9091-4681-b308-e19a806679fa",
+      "id": "843ba084-e22a-4733-9c4d-5aff92c1fd9c",
       "name": "Render-Fehler melden",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -493,7 +493,7 @@
         "height": 660,
         "color": 7
       },
-      "id": "e41ed89b-746e-4cb9-8212-8d3f22e39be9",
+      "id": "e8362c8e-847d-4765-a783-ead6c3815161",
       "name": "Notiz 21",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -509,7 +509,7 @@
         "height": 660,
         "color": 5
       },
-      "id": "9979e0d2-e8f8-4616-97e1-b59530515dd7",
+      "id": "5cc93b50-1076-43ab-9db9-1663456ce3f8",
       "name": "Notiz 22",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -520,12 +520,12 @@
     },
     {
       "parameters": {
-        "content": "## 3 · Passendes Video\nIn bibliothek.json hat jedes meiner Videos eine Bildbeschreibung. Gewählt wird das Video, das am besten zum Motiv passt.",
+        "content": "## 3 · Passendes Video\nIn bibliothek.json hat jedes Video eine Bildbeschreibung. Gewählt wird das Video, das am besten zum Motiv passt.",
         "width": 860,
         "height": 660,
         "color": 6
       },
-      "id": "768bba81-f081-4339-85ac-c5eefd53d690",
+      "id": "b5a48be0-ee35-4984-bb41-8990dd160bf1",
       "name": "Notiz 23",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -536,12 +536,12 @@
     },
     {
       "parameters": {
-        "content": "## 4 · Neues Video\nDer Visual Hook Generator legt die Hook über mein Video und liefert ein fertiges 9:16-Video.",
+        "content": "## 4 · Neues Video\nDer Visual Hook Generator legt die Hook über das gewählte Video und liefert ein fertiges 9:16-Video.",
         "width": 880,
         "height": 660,
         "color": 4
       },
-      "id": "1d17556e-de8e-43cb-b76c-3378c9bfc442",
+      "id": "a66f5663-d40c-470b-b290-20a27a0a6f25",
       "name": "Notiz 24",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -557,7 +557,7 @@
         "height": 660,
         "color": 3
       },
-      "id": "3ce93d49-5eb7-4db6-b66c-2524d00293bb",
+      "id": "d474a0ad-5d11-4964-ade6-1bd19390da4f",
       "name": "Notiz 25",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,

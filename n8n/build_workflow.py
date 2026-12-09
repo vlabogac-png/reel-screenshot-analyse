@@ -113,7 +113,7 @@ add("Bibliothek laden", "n8n-nodes-base.readWriteFile", 1, [1380, 0],
 add("Bibliothek auslesen", "n8n-nodes-base.extractFromFile", 1, [1600, 0],
     {"operation": "fromJson", "options": {}})
 add("Passendes Video wählen", "n8n-nodes-base.code", 2, [1820, 0], {"jsCode": (
-    "// Videomotiv des fremden Reels mit den Beschreibungen meiner Videos vergleichen\n"
+    "// Videomotiv des fremden Reels mit den Beschreibungen der Bibliothek vergleichen\n"
     f"const motiv = ({ERGEBNIS}.description?.short || '').toLowerCase();\n"
     "const woerter = new Set(motiv.split(/[^a-zäöüß]+/).filter(w => w.length > 3));\n"
     "const videos = $input.first().json.data.rows;\n"
@@ -181,9 +181,9 @@ notiz("## 1 · Reel schicken\nScreenshot eines fremden Reels an den Bot, den Lin
       [-60, -240], 260, 660, 7)
 notiz("## 2 · Reel verstehen\nDie Analyse-App liest Hook und Bildmotiv aus dem Screenshot. Die Caption-API holt den Text zum Link.",
       [220, -240], 1120, 660, 5)
-notiz("## 3 · Passendes Video\nIn bibliothek.json hat jedes meiner Videos eine Bildbeschreibung. Gewählt wird das Video, das am besten zum Motiv passt.",
+notiz("## 3 · Passendes Video\nIn bibliothek.json hat jedes Video eine Bildbeschreibung. Gewählt wird das Video, das am besten zum Motiv passt.",
       [1360, -240], 860, 660, 6)
-notiz("## 4 · Neues Video\nDer Visual Hook Generator legt die Hook über mein Video und liefert ein fertiges 9:16-Video.",
+notiz("## 4 · Neues Video\nDer Visual Hook Generator legt die Hook über das gewählte Video und liefert ein fertiges 9:16-Video.",
       [2240, -240], 880, 660, 4)
 notiz("## 5 · Antwort\nDas Video kommt mit Hook und Original-Caption zurück in den Chat.",
       [3140, -240], 300, 660, 3)

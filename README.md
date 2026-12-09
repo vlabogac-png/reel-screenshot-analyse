@@ -1,8 +1,8 @@
 # Vom fremden Reel zum eigenen Video
 
-Wenn ich auf Instagram ein Reel mit einer guten Hook sehe, will ich daraus schnell ein eigenes Video machen. Dafür habe ich im Februar 2026 mehrere kleine Dienste gebaut und mit n8n zu einer Kette verbunden.
+Ziel des Projekts war, aus Instagram-Reels mit einer guten Hook schnell ein eigenes Video zu machen. Dafür habe ich im Februar 2026 mehrere kleine Dienste gebaut und mit n8n zu einer Kette verbunden.
 
-Ich schicke einem Telegram-Bot den Screenshot des Reels und den Link dazu. Zurück kommt ein fertiges Video aus meiner eigenen Bibliothek, mit derselben Hook als Text darüber.
+Ein Telegram-Bot bekommt den Screenshot des Reels und den Link dazu. Zurück kommt ein fertiges Video aus der eigenen Videobibliothek, mit derselben Hook als Text darüber.
 
 ![Der ganze Workflow](bilder/n8n-gesamt.png)
 
@@ -21,7 +21,7 @@ Zuerst liest die Reel-Analyse Hook und Bildmotiv aus dem Screenshot. Weil sie im
 
 ![Reel verstehen](bilder/n8n-1-reel-verstehen.png)
 
-Dann sucht n8n das passende eigene Video. Dafür habe ich vorher alle 47 Videos meiner Bibliothek mit der Reel-Analyse beschreiben lassen, jedes nach demselben Raster mit Setting, Bildaufbau, Farbstimmung, Person, Energie und Besonderheiten. Gewählt wird das Video, dessen Beschreibung am meisten mit dem Motiv des fremden Reels gemeinsam hat.
+Dann sucht n8n das passende eigene Video. Dafür wurden vorher alle 47 Videos der Bibliothek mit der Reel-Analyse beschrieben, jedes nach demselben Raster mit Setting, Bildaufbau, Farbstimmung, Person, Energie und Besonderheiten. Gewählt wird das Video, dessen Beschreibung am meisten mit dem Motiv des fremden Reels gemeinsam hat.
 
 ![Passendes Video wählen](bilder/n8n-2-passendes-video.png)
 
