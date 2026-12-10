@@ -1,6 +1,6 @@
 # Vom fremden Reel zum eigenen Video
 
-Ziel des Projekts war, aus Instagram-Reels mit einer guten Hook schnell ein eigenes Video zu machen. Dafür habe ich im Februar 2026 mehrere kleine Dienste gebaut und mit n8n zu einer Kette verbunden.
+Ziel des Projekts war, aus Instagram-Reels mit einer guten Hook schnell ein eigenes Video zu machen. Dafür entstanden im Februar 2026 mehrere kleine Dienste, die n8n zu einer Kette verbindet.
 
 Ein Telegram-Bot bekommt den Screenshot des Reels und den Link dazu. Zurück kommt ein fertiges Video aus der eigenen Videobibliothek, mit derselben Hook als Text darüber.
 
